@@ -105,8 +105,9 @@ namespace SHA256{
 
 	std::string SHA256_file(std::filesystem::path filePath){
 		reset();
-		update_file(filePath);
-		auto digest=finalize();
+		this->update_file(filePath);
+		auto digest=this->finalize();
+		this->reset();
 		return stringifyDigest(digest);
 	}
 	

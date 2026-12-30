@@ -1,0 +1,6 @@
+CompileFlags:
+  Compiler: clang++
+  Add:
+    - -std=c++26
+    - -DCPPMake_impl
+    - -I.

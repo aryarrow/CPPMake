@@ -1,6 +1,15 @@
-#e al lui nix
-./result
+#this shi is chatgpt made...
+# Nix
 result
 result-*
-#nu fortez dependency-uri
-./flake.lock
+
+# Build files
+build/
+incremental.lock
+a.out
+
+# clangd cache
+.cache/
+
+# Compilation database
+compile_commands.json

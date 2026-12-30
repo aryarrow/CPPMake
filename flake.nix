@@ -13,6 +13,8 @@
 						buildInputs=[
 							pkgs.libgcc
 							pkgs.clang
+							pkgs.boost
+							pkgs.fmt
 						];
 					};
 					packages.default=pkgs.stdenv.mkDerivation {
@@ -21,12 +23,16 @@
 						src=./.;
 						buildInputs=[
 							pkgs.clang
+							pkgs.boost
+							pkgs.fmt
+						];
+						propagatedBuildInputs=[
+							pkgs.boost
+							pkgs.fmt
 						];
 						buildPhase=''
-							pwd
-							find . -maxdepth 3 -type f
-							clang++ compile.cpp -o compile
-							clang++ install.cpp -o install
+							clang++ compile.cpp -o compile -lfmt -lboost_filesystem -lboost_process -lboost_json -I./src -std=c++26
+							clang++ install.cpp -o install -lfmt -lboost_filesystem -lboost_process -lboost_json -I./src -std=c++26
 							./compile
 						'';
 						installPhase=''
