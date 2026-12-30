@@ -16,10 +16,6 @@ bool filedata::operator==(const filedata& other) const {
 	if(other.outputPath!=this->outputPath){
 		return false;
 	}
-	//does c++ 17 have std::vector<> operator==??? 
-	if(other.flags!=this->flags){
-		return false;
-	}
 	return true;
 }
 

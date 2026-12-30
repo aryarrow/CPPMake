@@ -1,0 +1,14 @@
+so in the compile configuration json file its recomended you put these jobs to your flags...
+
+"include" -> "-I"
+"fPIC" -> "-fPIC"
+"sharedlib" -> "-shared"
+"output" -> "-o"
+"object" -> "-c"
+"define" -> "-D"
+"undefine" -> "-U" (i think its -U i dont remember)
+"library" -> "-l"
+"libraryDir" -> "-L"
+these are some basics im thinking right now... i'll add more later
+
+you can find a pretty good example of it in the root directory of this project, the clanxx.json

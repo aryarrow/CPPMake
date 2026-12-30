@@ -1,0 +1,203 @@
+{
+    "compilerCommand": "clang++",
+    "multipleSourceFiles": true,
+    "multipleObjectFiles": true,
+    "flagsAvailable": {
+	  "-fuse-ld":{
+		"args": {"min":1,"max":1},
+		"argumentFormat": "equals",
+		"description": "Changes the linker",
+		"job":"linkerChange",
+		"stage":"link"
+	  },
+      "-I": {
+        "args": { "min": 1, "max": 1 },
+        "argumentFormat": "attached",
+        "description": "Add a directory to the header search path (e.g. -Iinclude).",
+        "job": "include",
+        "stage": "preprocessor"
+      },
+      "-isystem": {
+        "args": { "min": 1, "max": 1 },
+        "argumentFormat": "space",
+        "description": "Add a directory to the system header search path. Warnings from headers found here are suppressed.",
+        "job": "system-include",
+        "stage": "preprocessor"
+      },
+      "-fPIC": {
+        "args": { "min": 0, "max": 0 },
+        "argumentFormat": "space",
+        "description": "Generate position-independent code. Required when building shared libraries.",
+        "job": "fPIC",
+        "stage": "compile"
+      },
+      "-shared": {
+        "args": { "min": 0, "max": 0 },
+        "argumentFormat": "space",
+        "description": "Produce a shared library (.so / .dylib) instead of an executable.",
+        "job": "sharedlib",
+        "stage": "link"
+      },
+      "-o": {
+        "args": { "min": 1, "max": 1 },
+        "argumentFormat": "space",
+        "description": "Set the name of the output file.",
+        "job": "output",
+        "stage": "link"
+      },
+      "-c": {
+        "args": { "min": 0, "max": 0 },
+        "argumentFormat": "space",
+        "description": "Compile and assemble only, producing an object file without linking.",
+        "job": "object",
+        "stage": "compile"
+      },
+      "-D": {
+        "args": { "min": 1, "max": 1 },
+        "argumentFormat": "attached",
+        "description": "Define a preprocessor macro. Use -DNAME or -DNAME=value.",
+        "job": "define",
+        "stage": "preprocessor"
+      },
+      "-U": {
+        "args": { "min": 1, "max": 1 },
+        "argumentFormat": "attached",
+        "description": "Undefine a preprocessor macro (e.g. -UNAME).",
+        "job": "undefine",
+        "stage": "preprocessor"
+      },
+      "-l": {
+        "args": { "min": 1, "max": 1 },
+        "argumentFormat": "attached",
+        "description": "Link against a library. -lm links libm.",
+        "job": "library",
+        "stage": "link"
+      },
+      "-L": {
+        "args": { "min": 1, "max": 1 },
+        "argumentFormat": "attached",
+        "description": "Add a directory to the library search path used by the linker.",
+        "job": "link-directory",
+        "stage": "link"
+      },
+      "-std": {
+        "args": { "min": 1, "max": 1 },
+        "argumentFormat": "equals",
+        "description": "Select the language standard (e.g. -std=c++20).",
+        "job": "standard",
+        "stage": "compile"
+      },
+      "-O": {
+        "args": { "min": 1, "max": 1 },
+        "argumentFormat": "attached",
+        "description": "Optimization level: -O0, -O1, -O2, -O3, -Os, -Oz, -Ofast.",
+        "job": "optimization",
+        "stage": "compile"
+      },
+      "-g": {
+        "args": { "min": 0, "max": 0 },
+        "argumentFormat": "space",
+        "description": "Emit debug information.",
+        "job": "debug-info",
+        "stage": "compile"
+      },
+      "-Wall": {
+        "args": { "min": 0, "max": 0 },
+        "argumentFormat": "space",
+        "description": "Enable a common set of warnings.",
+        "job": "warnings",
+        "stage": "compile"
+      },
+      "-Wextra": {
+        "args": { "min": 0, "max": 0 },
+        "argumentFormat": "space",
+        "description": "Enable additional warnings beyond -Wall.",
+        "job": "warnings",
+        "stage": "compile"
+      },
+      "-Werror": {
+        "args": { "min": 0, "max": 0 },
+        "argumentFormat": "space",
+        "description": "Treat all warnings as errors.",
+        "job": "warnings-as-errors",
+        "stage": "compile"
+      },
+      "-E": {
+        "args": { "min": 0, "max": 0 },
+        "argumentFormat": "space",
+        "description": "Run only the preprocessor and output the result.",
+        "job": "preprocess-only",
+        "stage": "preprocessor"
+      },
+      "-S": {
+        "args": { "min": 0, "max": 0 },
+        "argumentFormat": "space",
+        "description": "Compile to assembly without assembling or linking.",
+        "job": "assembly-only",
+        "stage": "compile"
+      },
+      "-stdlib": {
+        "args": { "min": 1, "max": 1 },
+        "argumentFormat": "equals",
+        "description": "Choose the C++ standard library: libc++ or libstdc++.",
+        "job": "stdlib",
+        "stage": "compile"
+      },
+      "-fsanitize": {
+        "args": { "min": 1, "max": 1 },
+        "argumentFormat": "equals",
+        "description": "Enable sanitizers (address, undefined, thread, memory...). Multiple can be comma-separated.",
+        "job": "sanitizer",
+        "stage": "compile"
+      },
+      "-target": {
+        "args": { "min": 1, "max": 1 },
+        "argumentFormat": "space",
+        "description": "Cross-compile for the given target triple (e.g. aarch64-linux-gnu).",
+        "job": "target",
+        "stage": "compile"
+      },
+      "--sysroot": {
+        "args": { "min": 1, "max": 1 },
+        "argumentFormat": "equals",
+        "description": "Use the given directory as the root for headers and libraries (cross-compiling).",
+        "job": "sysroot",
+        "stage": "compile"
+      },
+      "-MMD": {
+        "args": { "min": 0, "max": 0 },
+        "argumentFormat": "space",
+        "description": "Generate a .d dependency file, excluding system headers. Useful for Makefiles.",
+        "job": "dependency-file",
+        "stage": "preprocessor"
+      },
+      "-pthread": {
+        "args": { "min": 0, "max": 0 },
+        "argumentFormat": "space",
+        "description": "Enable POSIX threads support for compiling and linking.",
+        "job": "not-added",
+        "stage": "compile"
+      },
+      "-v": {
+        "args": { "min": 0, "max": 0 },
+        "argumentFormat": "space",
+        "description": "Verbose output: show the exact commands the driver runs.",
+        "job": "not-added",
+        "stage": "compile"
+      },
+      "-fno-exceptions": {
+        "args": { "min": 0, "max": 0 },
+        "argumentFormat": "space",
+        "description": "Disable C++ exception support.",
+        "job": "not-added",
+        "stage": "compile"
+      },
+      "-fno-rtti": {
+        "args": { "min": 0, "max": 0 },
+        "argumentFormat": "space",
+        "description": "Disable run-time type information (typeid, dynamic_cast).",
+        "job": "not-added",
+        "stage": "compile"
+      }
+    }
+}
