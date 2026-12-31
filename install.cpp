@@ -1,4 +1,4 @@
-#include <iostream>
+#include "src/variables.h"
 #include <stdexcept>
 #ifndef CPPMake_impl
 #define CPPMake_impl
@@ -9,7 +9,7 @@ int main(int argc, char** argv){
 	if (argc!=2){
 		throw std::runtime_error("output install path not specified");
 	}
-	compilerVariables::installDir=argv[1];
+	globalVariables.setInstallDir(argv[1]);
 	install();
 	return 0;
 }

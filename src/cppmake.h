@@ -3,7 +3,6 @@
 #include <vector>
 #include "./filetypes/universalfile.h"
 //#include "./lockfilemgr.h"
-#include "./commondata.hpp"
 #include "./compiler/compiler.h"
 //BIG TODO:add the cache system back again
 class project{
@@ -11,7 +10,7 @@ public:
 	project();
 
 	void addFile(const File& fileToAppend);//TODO:add checks here to see if the file is even valid or not
-	void setCompiler(const compiler& comp);//this one is pretty straight forward
+	//void setCompiler(const compiler& comp);//this one is pretty straight forward
 	
 
 	void build();

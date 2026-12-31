@@ -7,22 +7,21 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include "../commondata.hpp"
 #include "sha256.hpp"
 #include "../variables.h"
 //Thankfully i only use sha256.hpp in the implementation and i dont have to create a .h file for it too :D
 
-void File::generate_self_dependency(){//TODO:snake case in the big 26? change this to camel case
-	if (this->type==File::FileType::Object){
+void File::generateSelfDependency(){
+	if (this->type==FileType::Object){
 		return;
 	}
 	std::shared_ptr<File> selfObject;
 
 	selfObject=std::make_shared<File>(
-		this->data.inputPath,this->data.outputName+".o",File::FileType::Object
+		this->data.getInputPath().string(),this->data.getOutputName()+".o",FileType::Object
 	);
 
-	if (this->type==File::FileType::Sharedlib){
+	if (this->type==FileType::Sharedlib){
 		selfObject->addFlagByJob("fPIC");	
 	}
 
@@ -32,10 +31,10 @@ void File::generate_self_dependency(){//TODO:snake case in the big 26? change th
 
 void File::addDependency(const File& file){
 	File filecpy=file;
-	if(filecpy.type!=File::FileType::Object){
-		throw std::logic_error("Attempted to append a non object as a dependency in file:"+this->data.inputPath.string());
+	if(filecpy.type!=FileType::Object){
+		throw std::logic_error("Attempted to append a non object as a dependency in file:"+this->data.getInputPath().string());
 	}
-	if (this->type==File::FileType::Sharedlib){
+	if (this->type==FileType::Sharedlib){
 		filecpy.addFlagByJob("fPIC");
 	}
 	dependencies.push_back(std::make_shared<File>(std::move(filecpy)));
@@ -44,15 +43,20 @@ void File::addDependency(const File& file){
 
 File::File(std::filesystem::path inputPath, std::string outputName,FileType fType){
 	type=fType;
-	data.inputPath=inputPath;
-	data.outputName=outputName;
+	this->data.setInputPath(inputPath.string());
+	this->data.setOutputName(outputName);
+	//data.inputPath=inputPath;
+	//data.outputName=outputName;
 	
 	this->config.setCompilerBase(globalVariables.getCompilerBaseRef());
-	//TODO:inside a protected: add this contructor without the automatic SHA256
+	//TODO:remove this code, this code will need to be moved away from here this hashing mechanism will need it's own manager
+
 	SHA256::SHA256 hasher;
-	sha256sum=hasher.SHA256_file(data.inputPath);
-	generate_output_path();
-	generate_self_dependency();	
+	this->data.setHash(
+		hasher.SHA256_file(data.getInputPath())
+	);
+	generateOutputPath();
+	generateSelfDependency();	
 }
 
 
@@ -77,7 +81,9 @@ bool File::operator==(const File& other) const {
 		return false;//this is not actually for comparison its for the for loop to not seg fault :D
 	}
 	//compare the hahses
-	if (this->sha256sum!=other.sha256sum) {
+	//
+	//TODO:please dont forget to add a check here if the program even uses a hash or not
+	if (this->data.getHash()!=other.data.getHash()) {
 		return false;
 	}
 	//compare the dependencies
@@ -97,16 +103,16 @@ bool File::operator!=(const File& other) const {
 
 boost::json::value File::json()const{
 	//TODO:add compilerConfig to this .json() function
-	std::string fileName=this->data.inputPath.string();
+	std::string fileName=this->data.getInputPath().string();
 
 	boost::json::object returnValue;
 	returnValue[fileName]=boost::json::object();
 	
 	boost::json::object& subJsonFile=returnValue[fileName].as_object();
-	subJsonFile["inputPath"]=this->data.inputPath.string();
-	subJsonFile["outputName"]=this->data.outputName;
+	subJsonFile["inputPath"]=this->data.getInputPath().string();
+	subJsonFile["outputName"]=this->data.getOutputName();
 
-	subJsonFile["sha256sum"]=this->sha256sum;
+	subJsonFile["sha256sum"]=this->data.getHash();
 	subJsonFile["FileType"]=this->fileTypeStr();
 	boost::json::array jsonDependencies;
 	for (const auto& depends:dependencies){
@@ -121,25 +127,41 @@ boost::json::value File::json()const{
 	fileData.
  }
  * */
-void File::generate_output_path(){
+void File::generateOutputPath(){
 	namespace fs=std::filesystem;
 	switch (this->type) {
 		case FileType::Executable:
-			data.outputPath=fs::path(compilerVariables::buildDir)/"bin"/data.outputName;
+			this->data.setOutputPath(
+				(fs::path(globalVariables.getBuildDir())/"bin"/data.getOutputName()).string()
+			);
+			//data.outputPath=fs::path(compilerVariables::buildDir)/"bin"/data.outputName;
 		break;
 		case FileType::Object:
-			data.outputPath=fs::path(compilerVariables::buildDir)/"obj"/data.outputName;
+			this->data.setOutputPath(
+				(fs::path(globalVariables.getBuildDir())/"obj"/data.getOutputName()).string()
+			);
+			//data.outputPath=fs::path(compilerVariables::buildDir)/"obj"/data.outputName;
 		break;
 		case FileType::Header:
-			data.outputPath=fs::path(compilerVariables::buildDir)/ //./build
-				"preinstall"/ //preintall
-				"include"/ //include
-				data.outputName; // mylib/something.h
+			this->data.setOutputPath(
+				(
+					fs::path(globalVariables.getBuildDir())/"preinstall"/"include"/data.getOutputName()
+				).string()
+			);
+			//data.outputPath=fs::path(compilerVariables::buildDir)/ //./build
+			//	"preinstall"/ //preintall
+			//	"include"/ //include
+			//	data.outputName; // mylib/something.h
 		break;
 		case FileType::Sharedlib:
-			data.outputPath=fs::path(compilerVariables::buildDir)/
-				"lib"/
-				data.outputName;
+			this->data.setOutputPath(
+				(
+					fs::path(globalVariables.getBuildDir())/"lib"/this->data.getOutputName()
+				).string()
+			);
+			//data.outputPath=fs::path(compilerVariables::buildDir)/
+			//	"lib"/
+			//	data.outputName;
 		break;
 	}
 }
@@ -185,12 +207,12 @@ void File::makeSureIsReadyForCompilation(){
 	if (this->isReadyForCompilation){
 		return;
 	}
-	if (this->type==File::FileType::Object){
+	if (this->type==FileType::Object){
 		this->config.addFlagByJob(globalVariables.getFlagJobName("object"));
 	}
-	this->config.addFile(this->data.inputPath.string());
-	this->config.addFlagByJob("output",this->data.outputPath.string());
-	checkForDirectory(this->data.outputPath.parent_path());
+	this->config.addFile(this->data.getInputPath().string());
+	this->config.addFlagByJob("output",this->data.getOutputPath().string());
+	checkForDirectory(this->data.getOutputPath().parent_path());
 }
 
 void File::makeSureIsReadyForLink(){
@@ -198,23 +220,23 @@ void File::makeSureIsReadyForLink(){
 		return;
 	}
 	for (auto& i:this->dependencies){
-		std::filesystem::path pth=i->data.outputPath;
+		std::filesystem::path pth=i->data.getOutputPath();
 		if (!std::filesystem::exists(pth)){
 			throw std::runtime_error(
 				"LINKER ERROR:File "+pth.string()+" doesnt exist. (File attempted to compile: "
-				+this->data.inputPath.string()+")"
+				+this->data.getInputPath().string()+")"
 			);
 		}
 		this->addFile(pth.string());
 	}
-	this->addFlagByJob("output",this->data.outputPath);
-	if (this->type==File::FileType::Object){
+	this->addFlagByJob("output",this->data.getOutputPath());
+	if (this->type==FileType::Object){
 		return;
-	} else if (this->type==File::FileType::Sharedlib){
-		this->addFlagByJob(globalVariables.getFlagJobName("shared"));
+	} else if (this->type==FileType::Sharedlib){
+		this->addFlagByJob(globalVariables.getFlagJobName("sharedlib"));
 	}
-	this->addFile(this->selfDependency->data.outputPath.string());
-	checkForDirectory(this->data.outputPath.parent_path());
+	this->addFile(this->selfDependency->data.getOutputPath().string());
+	checkForDirectory(this->data.getOutputPath().parent_path());
 }
 
 

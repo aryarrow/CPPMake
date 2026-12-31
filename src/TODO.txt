@@ -1,9 +1,7 @@
-//SMALL TODO:add file validation when adding the file into the project
-//SMALL TODO:move sha256 of the file and the type to the filedata and move FileTypes outside the File class
-//SMALL TODO:the user currently has to set the global default compiler and the project's compiler separately, fix this by removing the project's compiler and setting it through globalvariables 
-//SMALL TODO:for the love of god please get rid of commondata.hpp move it to globalVariables.
-//SMALL TODO:for object files specifically the self dependency object file extension should not be hard coded with .o because windows uses .obj. basically implement a globalVariable for it or something...
-//MEDIUM TODO:make a beter interface filedata
+//SMALL TODO:move the File.type to the filedata
+//SMALL TODO:specifically the self dependency object file extension should not be hard coded with .o because windows uses .obj. basically implement a globalVariable for it or something...
+
+//MEDIUM TODO:add file validation when adding the file into the project
 
 //OPTIONAL BIG TODO: make fmt formatters for every class, nice for debugging and stuff...
 //BIG TODO:after adding all the TODO's please add the header dependency tracking...

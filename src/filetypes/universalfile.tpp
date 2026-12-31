@@ -1,10 +1,12 @@
 #pragma once
 #include "universalfile.h"
 
+//REMEMBER THIS FILE:when moving the filetype to filedata.
+
 template<class... t>
 void File::addFlagByJob(const std::string& job,t&&... args){
 	config.addFlagByJob(job, std::forward<t>(args)...);
-	if (this->type==File::FileType::Object){
+	if (this->type==FileType::Object){
 		return;
 	}
 	if (config.getStageOfFlagByJob(job)!="link"){
@@ -18,7 +20,7 @@ template<class... t>
 void File::addFlag(const std::string& flagCommand,t&&... args){
 	config.addFlag(flagCommand, std::forward<t>(args)...);
 
-	if (this->type==File::FileType::Object){
+	if (this->type==FileType::Object){
 		return;
 	}
 	if (config.getStageOfFlag(flagCommand)!="link"){

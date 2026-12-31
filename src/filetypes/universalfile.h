@@ -17,17 +17,17 @@
 #endif
 //i would love if i can make some of the variables private inside of the File class 
 //TODO:make some setters and getters for some of the variables inside the File class, then put them in private:
-class File{
-public:
-	enum class FileType{
+enum class FileType{
 		Executable,
 		Object,
 		Header,//preinstall/install feature only it doesnt compile anything
 		Sharedlib
 	};
+
+class File{
+public:
 	FileType type;
 	filedata data;
-	std::string sha256sum;
 	std::deque<std::shared_ptr<File>> dependencies;
 	std::shared_ptr<File> selfDependency;
 	
@@ -47,7 +47,7 @@ public:
 	bool operator==(const File& other) const;
 	bool operator!=(const File& other) const;
 	
-	void generate_output_path();
+	void generateOutputPath();
 	
 	boost::json::value json() const;//File.json();
 	std::string fileTypeStr() const;
@@ -57,7 +57,7 @@ public:
 	friend class compiler;
 
 	private:
-	void generate_self_dependency();
+	void generateSelfDependency();
 	compilerClassBackend::compilerConfig config;
 	bool isReadyForCompilation=false;
 	bool hasBeenCompiled=false;

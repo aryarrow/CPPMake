@@ -90,8 +90,11 @@ private:
 
 class compiler:public compilerClassBackend::compilerBase{
 public:
+    compiler(const compilerClassBackend::compilerBase& base)
+        : compilerClassBackend::compilerBase(base)
+    {}
 	compiler(const std::string& compilerBaseFilePath);
-	compiler(){}
+	compiler()=default;
 	//so now we compile 
 	void compile(const compilerClassBackend::compilerConfig& conf);
 private:
