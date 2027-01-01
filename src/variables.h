@@ -18,7 +18,7 @@ public:
 	void setFlagJobName(const std::string& flagName,const std::string& flagJobRenamed);
 	friend class File;
 protected:
-	static std::optional<compilerClassBackend::compilerBase> defaultCompiler;
+	std::optional<compilerClassBackend::compilerBase> defaultCompiler;
 	std::unordered_map<std::string, std::string> flagJobNames;
 private:
 	void attemptOptionalEdit(std::optional<std::string>& opt, std::string_view outputError);

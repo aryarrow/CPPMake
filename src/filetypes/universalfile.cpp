@@ -211,7 +211,7 @@ void File::makeSureIsReadyForLink(){
 	if (this->type==File::FileType::Object){
 		return;
 	} else if (this->type==File::FileType::Sharedlib){
-		this->addFlagByJob(globalVariables.getFlagJobName("shared"));
+		this->addFlagByJob(globalVariables.getFlagJobName("sharedlib"));
 	}
 	this->addFile(this->selfDependency->data.outputPath.string());
 	checkForDirectory(this->data.outputPath.parent_path());
