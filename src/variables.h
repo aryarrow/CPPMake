@@ -63,4 +63,4 @@ compilerClassBackend::compilerBase& compilVariables::getCompilerBaseRef(){
 	}
 	return this->defaultCompiler.value();
 }
-compilVariables globalVariables;
+inline compilVariables globalVariables;
